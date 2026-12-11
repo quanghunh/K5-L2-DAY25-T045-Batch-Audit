@@ -1,0 +1,4 @@
+lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo5,s04f13,p10,Car,2,P5,Y,OK,,box,N,"pp_id=498; xe xam phia truoc khop sat vien chu L LiDAR, day sat mat duong, huong dung 357.8 do; lo5 khong co loi ca lo"
+lo5,s02f33,p2,Car,2,P5,Y,E6,nang,box,Y,"pp_id=166; box ma nam cheo giua mat duong trong (chi co 1 diem LiDAR, camera khong co xe) -> da xoa bang --drop trong lo5_fixed.json"
+lo5,s01f18,p21,Pedestrian,2,P5,Y,E6,chinh,box,Y,"pp_id=487; box ma gan nham vao goc cay/bui cay tren dai phan cach -> da xoa bang --drop trong lo5_fixed.json"

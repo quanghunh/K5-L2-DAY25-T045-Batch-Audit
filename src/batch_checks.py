@@ -109,22 +109,142 @@ def rule_points(box, ctx):
 # ---- Lot rules. Each returns {"flag", "type", "evidence"}. ----
 
 def batch_rule_base(lot, ctx):
-    """Example: median box base per class against REF_BASE. Threshold 0.25 m is a placeholder."""
+    """L-Z: median box base per class vs REF_BASE AND local ground_z, plus E2 rate."""
     evidence, flag = {}, False
     for cls, ref in REF_BASE.items():
-        values = [base(b) for b in lot if b["label"] == cls]
-        if len(values) < 5:
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < 5:
             continue
+        values = [base(b) for b in group]
         median = round(statistics.median(values), 3)
-        evidence[f"median_base_{cls.lower()}"] = median
-        evidence[f"n_{cls.lower()}"] = len(values)
-        if abs(median - ref) > 0.25:
+        gdiffs = [base(b) - gz for b in group if (gz := ctx.ground_z(b)) is not None]
+        med_gdiff = round(statistics.median(gdiffs), 3) if gdiffs else None
+        e2_rate = round(sum(bool(rule_base(b, ctx)) for b in group) / len(group), 3)
+        key = cls.lower()
+        evidence[f"median_base_{key}"] = median
+        evidence[f"n_{key}"] = len(group)
+        evidence[f"e2_rate_{key}"] = e2_rate
+        if med_gdiff is not None:
+            evidence[f"median_base_minus_ground_{key}"] = med_gdiff
+        # Require both reference shift and local ground shift (> 0.35 m, n >= 10) to avoid curb/terrain false flags.
+        if len(group) >= 10 and abs(median - ref) > 0.35 and med_gdiff is not None and abs(med_gdiff) > 0.35:
             flag = True
-            evidence[f"ref_{cls.lower()}"] = ref
+            evidence[f"ref_{key}"] = ref
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+def batch_rule_size(lot, ctx):
+    """L-SIZE: median l/w/h per class vs Table 4.3 bounds, in-table ratio, and E3 rate."""
+    evidence, flag = {}, False
+    for cls, bounds in SIZES.items():
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < 5:
+            continue
+        meds = [round(statistics.median(b[k] for b in group), 3) for k in "lwh"]
+        inside = sum(all(lo <= b[k] <= hi for k, (lo, hi) in zip("lwh", bounds)) for b in group)
+        in_rate = round(inside / len(group), 3)
+        e3_rate = round(sum(bool(rule_size(b, ctx)) for b in group) / len(group), 3)
+        outside_dims = sum(not (lo <= m <= hi) for m, (lo, hi) in zip(meds, bounds))
+        key = cls.lower()
+        evidence[f"median_lwh_{key}"] = meds
+        evidence[f"in_table_43_{key}"] = in_rate
+        evidence[f"e3_rate_{key}"] = e3_rate
+        evidence[f"n_{key}"] = len(group)
+        if len(group) >= 15 and in_rate < 0.25 and (e3_rate >= 0.30 or outside_dims >= 2):
+            flag = True
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_xy(lot, ctx):
+    """L-XY: systematic horizontal center offset between box center and internal LiDAR points."""
+    evidence, flag = {}, False
+    for cls in ("Cyclist", "Pedestrian", "Car"):
+        group = [b for b in lot if b["label"] == cls]
+        if len(group) < 5:
+            continue
+        dxs, dys = [], []
+        pos_x, neg_x, pos_y, neg_y = [], [], [], []
+        e6_cnt = 0
+        for b in group:
+            pts = ctx.points_in(b)
+            if len(pts) < 5:
+                e6_cnt += 1
+                continue
+            gz = ctx.ground_z(b)
+            above = pts[pts[:, 2] >= gz + 0.25] if gz is not None else pts
+            use = above if len(above) >= 5 else pts
+            dx = b["x"] - float(np.median(use[:, 0]))
+            dy = b["y"] - float(np.median(use[:, 1]))
+            dxs.append(dx)
+            dys.append(dy)
+            if cls == "Car" and len(use) >= 15:
+                px, py = use[:, 0], use[:, 1]
+                cx = 0.5 * (float(np.percentile(px, 5)) + float(np.percentile(px, 95)))
+                cy = 0.5 * (float(np.percentile(py, 5)) + float(np.percentile(py, 95)))
+                if b["x"] > 3.0:
+                    pos_x.append(b["x"] - cx)
+                elif b["x"] < -3.0:
+                    neg_x.append(b["x"] - cx)
+                if b["y"] > 3.0:
+                    pos_y.append(b["y"] - cy)
+                elif b["y"] < -3.0:
+                    neg_y.append(b["y"] - cy)
+        key = cls.lower()
+        evidence[f"e6_rate_{key}"] = round(e6_cnt / len(group), 3)
+        if len(dxs) < 5:
+            continue
+        mdx, mdy = round(statistics.median(dxs), 3), round(statistics.median(dys), 3)
+        dist = round(math.hypot(mdx, mdy), 3)
+        evidence[f"median_dxy_{key}"] = [mdx, mdy]
+        evidence[f"dxy_norm_{key}"] = dist
+        if cls in ("Cyclist", "Pedestrian") and len(dxs) >= 15 and dist > 0.22:
+            flag = True
+        if cls == "Car" and len(pos_x) >= 10 and len(neg_x) >= 10 and len(pos_y) >= 10 and len(neg_y) >= 10:
+            # Average opposite-side cars to cancel one-sided LiDAR surface occlusion bias.
+            bal_dx = round(0.5 * (statistics.median(pos_x) + statistics.median(neg_x)), 3)
+            bal_dy = round(0.5 * (statistics.median(pos_y) + statistics.median(neg_y)), 3)
+            bal_dist = round(math.hypot(bal_dx, bal_dy), 3)
+            evidence["balanced_dxy_car"] = [bal_dx, bal_dy]
+            evidence["balanced_dxy_norm_car"] = bal_dist
+            if bal_dist > 0.30:
+                flag = True
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_yaw(lot, ctx):
+    """L-YAW: Cyclist heading flips vs nearest Car within 8 m and vs right-hand lane direction."""
+    cyclists = [b for b in lot if b["label"] == "Cyclist"]
+    opp_car, total_car = 0, 0
+    opp_lane, total_lane = 0, 0
+    for b in cyclists:
+        cars = [nb for nb in ctx.neighbors(b, 8.0) if nb["label"] == "Car"]
+        if cars:
+            near = min(cars, key=lambda o: math.hypot(o["x"] - b["x"], o["y"] - b["y"]))
+            diff = abs(b["yaw"] - near["yaw"]) % math.tau
+            diff = min(diff, math.tau - diff)
+            total_car += 1
+            if math.degrees(diff) > 135.0:
+                opp_car += 1
+        if abs(math.cos(b["yaw"])) > 0.7 and abs(b["y"]) > 1.5:
+            total_lane += 1
+            # Right-hand traffic in LiDAR frame (+x forward, +y left): y < 0 moves +x, y > 0 moves -x.
+            if (b["y"] < 0 and math.cos(b["yaw"]) < 0) or (b["y"] > 0 and math.cos(b["yaw"]) > 0):
+                opp_lane += 1
+    opp_car_rate = round(opp_car / total_car, 3) if total_car else None
+    opp_lane_rate = round(opp_lane / total_lane, 3) if total_lane else None
+    evidence = {
+        "n_cyclist": len(cyclists),
+        "opp_car8": f"{opp_car}/{total_car}",
+        "opp_car8_rate": opp_car_rate,
+        "opp_lane": f"{opp_lane}/{total_lane}",
+        "opp_lane_rate": opp_lane_rate,
+    }
+    flag = bool(
+        (total_car >= 5 and opp_car_rate > 0.50)
+        or (total_car >= 5 and opp_car_rate >= 0.40 and total_lane >= 10 and opp_lane_rate >= 0.70)
+        or (total_lane >= 10 and opp_lane_rate >= 0.75)
+    )
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
 
 
 def read_lot(path):
