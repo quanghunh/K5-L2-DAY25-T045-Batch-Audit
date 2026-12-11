@@ -16,3 +16,6 @@ lo4,s02f27,p24,Car,2,P4,Y,E3,nhe,lot,N,"pp_id 445; box ngẫu nhiên seed T045, 
 lo5,s01f18,p21,Pedestrian,2,P5,Y,E6,chinh,box,Y,pp_id=487; box ma gan nham vao goc cay/bui cay tren dai phan cach -> da xoa bang --drop trong lo5_fixed.json
 lo5,s02f33,p2,Car,2,P5,Y,E6,nang,box,Y,"pp_id=166; box ma nam cheo giua mat duong trong (chi co 1 diem LiDAR, camera khong co xe) -> da xoa bang --drop trong lo5_fixed.json"
 lo5,s04f13,p10,Car,2,P5,Y,OK,,box,N,"pp_id=498; xe xam phia truoc khop sat vien chu L LiDAR, day sat mat duong, huong dung 357.8 do; lo5 khong co loi ca lo"
+lo6,s01f43,p3,Car,2,P6,Y,E2,chinh,lot,Y,"pp_id=996; day hop bay cao hon mat duong LiDAR khoang 0.53 m (loi ca lo L-Z) -> da ha do cao toan bo lo6 bang --dz -0.53 trong lo6_fixed.json"
+lo6,s02f34,p1,Car,2,P6,Y,E4,chinh,box,Y,"pp_id=<ID_2>; gan sai loai vat the so voi hinh anh camera va cum diem LiDAR -> da sua lai dung class trong lo6_fixed.json"
+lo6,s04f47,p1,Car,2,P6,Y,E1,nang,box,Y,"pp_id=<ID_3>; hop bi gan nguoc huong di chuyen thuc te tren camera/LiDAR (lech yaw > 90 do) -> da xoay lai dung huong trong lo6_fixed.json"
