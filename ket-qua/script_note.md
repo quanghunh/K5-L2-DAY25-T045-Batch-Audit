@@ -1,0 +1,19 @@
+# Ghi chú script · Nhóm T045
+
+1. Quy tắc đo cả batch bắt được gì, với ngưỡng nào:
+   - **`batch_rule_base` (`L-Z`, `|median(z − h/2) − REF_BASE| > 0,25 m`, `n ≥ 5`)**: cảnh báo `lo1`, `lo3`, `lo4`, `lo6`. Mạnh nhất là **`lo6`** (cả 3 class cùng bay lên: `Car -1,23` vs `-1,74`; `Cyclist -0,89` vs `-1,56`; `Pedestrian -0,852` vs `-1,46` m). Các lô khác chỉ lệch cục bộ ở class nhỏ/thứ yếu (`lo1`: `Cyclist -1,183`, `Pedestrian -1,14`; `lo3`: `Pedestrian -1,73`, `n = 7`; `lo4`: `Cyclist -1,139`).
+   - **`batch_rule_ground_offset` (`L-Z`, `|median(base − ground_z)| > 0,25 m`, `n ≥ 5`)**: cảnh báo **`lo6`** trên cả 3 class (`Car +0,518`, `Cyclist +0,555`, `Pedestrian +0,873` m) và `lo5` chỉ riêng `Pedestrian` (`+0,494` m, `n = 10`, trong khi `Car +0,143`, `Cyclist +0,026`).
+   - **`batch_rule_size` (`L-SIZE`, ngoài Bảng 4.3 `> 15%`, hoặc trung vị ngoài Bảng 4.3, hoặc trung vị `Car` lệch `> 10%` so với `4,42 × 1,80 × 1,55` m)**: cảnh báo cả 6 lô, nhưng nổi bật hẳn là **`lo4`** (`Car`: `in_table_4_3 = 0,0`, trung vị `[3,54, 1,486, 1,274]` m — co nhỏ rõ rệt so với `lo1/lo3/lo5/lo6` khoảng `[3,99–4,12, 1,72–1,74, 1,49–1,50]` m).
+   - **`batch_rule_xy_offset` (`L-XY`, `|median| > 0,25 m` theo `dx, dy, du, dv` trên box có `≥ 10` điểm)**: không cảnh báo lô nào.
+   - **`batch_rule_cyclist_yaw` (`L-YAW`, tỉ lệ `Cyclist` lệch `yaw > 135°` so với `Car` gần nhất trong 8 m `≥ 25%`, `n_pairs ≥ 5`)**: cảnh báo `lo1` (`9/35 = 0,257`), `lo3` (`7/17 = 0,412`), `lo6` (`10/27 = 0,370`).
+   - **`batch_rule_flag_rates` (`L-OTHER`, `E2 > 20%`, `E3 > 10%`, `E6 > 25%`)**: cảnh báo `E2` ở `lo1` (`0,411`), `lo3` (`0,257`), `lo4` (`0,306`), `lo5` (`0,335`), và cao vượt trội ở **`lo6`** (`0,703`); cảnh báo `E3` chỉ ở **`lo4`** (`0,288`, các lô khác `0,000–0,016`). Không lô nào vượt ngưỡng `E6` (`0,022–0,082`).
+
+2. Cảnh báo nhầm đã thấy (batch nào, vì sao):
+   - **`L-SIZE` đồng loạt trên `lo1`, `lo2`, `lo3`, `lo5`, `lo6`**: ngưỡng tuyệt đối (15% ngoài Bảng 4.3) quá nhạy so với đặc điểm chung của model — trung vị `Car` ở `lo1/lo3/lo5/lo6` đều quanh `3,99–4,12 × 1,72–1,74 × 1,49–1,50` m (`in_table_4_3` `0,53–0,69`, nhưng `rate_E3` chỉ `0,000–0,016`). Đây có thể là thiên lệch nền của model, cần đối chiếu chéo giữa các lô thay vì kết luận ngay là lỗi cả lô. Riêng `lo2` có `Car` `[4,386, 1,827, 1,559]` m rất sát chuẩn README nhưng vẫn bị báo do `in_table_4_3_car = 0,508` và `in_table_4_3_cyclist = 0,533` — cần mở box kiểm tra xem là khác phân bố kích thước hay lỗi model/nhãn.
+   - **`L-Z` trên `Pedestrian` ở `lo1`, `lo3`, `lo5` và `L-OTHER` (`E2`) nền `0,257–0,411`**: `Pedestrian` chỉ có `5–10` box nên trung vị dễ nhiễu; `rate_E2 > 0,20` xảy ra ở 5/6 lô nên ngưỡng `0,20` đang quá chặt so với mức nền chung của bộ dữ liệu.
+   - **`L-YAW` ở `lo1`, `lo3`, `lo6`**: quy tắc so `Cyclist` với `Car` gần nhất trong 8 m chỉ là dấu hiệu gián tiếp (dễ báo nhầm ở đường hai chiều hoặc giao lộ), **bắt buộc xem ảnh camera ≥ 2 lần ở T4** trước khi kết luận ngược hướng.
+
+3. Thứ script không bắt được và cách nhóm bù bằng cách mở box:
+   - **Thiếu box (`E5`), box ma thật (`E6`) và sai class (`E4`)**: script chỉ đếm điểm trong box (`< 5` điểm) và kiểm tra thống kê hình học, không nhìn thấy vật thật bị bỏ sót hoặc class bị gán nhầm (đặc biệt `Truck`/`Bus` ít box ở `lo2`, trong đó `Bus` chỉ có `n = 2` trong bán kính 50 m nên bị bỏ qua khỏi quy tắc trung vị).
+   - **Hướng thật (`E1`/`L-YAW`) và trạng thái bị che (`E8`)**: point cloud thưa ở xa khó phân biệt đầu/đuôi xe hoặc `Cyclist` bằng góc lệch tương đối; nhóm bù bằng cách mở box trong CVAT ở T4 (ưu tiên xem ảnh camera cho các lô bị báo `L-YAW` và rút ngẫu nhiên cả lô không bị báo rõ như `lo2`, `lo3`, `lo5` theo ngân sách 40 lượt).
+   - **Lệch `L-XY` khi point cloud chỉ phủ một mặt xe**: tâm cụm điểm LiDAR trong box thường lệch về phía cảm biến ego; nếu không có dịch hàng loạt lớn (`> 0,25` m), cần kiểm tra trực quan góc nhìn BEV và camera để xác nhận tâm box có thật sự lệch hay không.

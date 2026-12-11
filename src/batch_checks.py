@@ -124,7 +124,161 @@ def batch_rule_base(lot, ctx):
     return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
 
 
-# Add batch_rule_* for the other lot-level types you planned (L-YAW, L-SIZE, L-XY, ...).
+# Typical Car (length, width, height) in metres from README
+TYPICAL_CAR = {"l": 4.42, "w": 1.80, "h": 1.55}
+MIN_CLASS_SAMPLES = 5
+MAX_BASE_OFFSET = 0.25
+MAX_XY_OFFSET = 0.25
+MAX_OUTSIDE_TABLE_RATIO = 0.15
+MAX_CAR_MEDIAN_DEV = 0.10
+CYCLIST_NEIGHBOR_RADIUS = 8.0
+OPPOSITE_YAW_DEG = 135.0
+MAX_OPPOSITE_YAW_RATIO = 0.25
+MIN_POINTS_FOR_XY = 10
+FLAG_RATE_LIMITS = {"E2": 0.20, "E3": 0.10, "E6": 0.25}
+
+
+def _angle_diff_deg(a, b):
+    """Smallest angular difference between two headings in radians, returned in degrees."""
+    diff = (a - b + math.pi) % math.tau - math.pi
+    return abs(math.degrees(diff))
+
+
+def _boxes_by_class(lot):
+    """Group boxes by label while preserving SIZES order."""
+    return {cls: [b for b in lot if b["label"] == cls] for cls in SIZES}
+
+
+def batch_rule_ground_offset(lot, ctx):
+    """Median (box base - local ground_z) per class. Flags L-Z when |median| > 0.25 m."""
+    evidence, flag = {}, False
+    for cls, boxes in _boxes_by_class(lot).items():
+        offsets = []
+        for b in boxes:
+            ground = ctx.ground_z(b)
+            if ground is not None:
+                offsets.append(base(b) - ground)
+        if len(offsets) < MIN_CLASS_SAMPLES:
+            continue
+        median = round(statistics.median(offsets), 3)
+        key = cls.lower()
+        evidence[f"median_ground_offset_{key}"] = median
+        evidence[f"n_ground_{key}"] = len(offsets)
+        if abs(median) > MAX_BASE_OFFSET:
+            flag = True
+            evidence[f"flag_ground_{key}"] = True
+    return {"flag": flag, "type": "L-Z" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_size(lot, ctx):
+    """Median l/w/h and Table 4.3 in-range ratio per class. Flags L-SIZE on batch shift."""
+    evidence, flagged_classes = {}, []
+    for cls, boxes in _boxes_by_class(lot).items():
+        if len(boxes) < MIN_CLASS_SAMPLES:
+            continue
+        bounds = SIZES[cls]
+        medians = {k: round(statistics.median(b[k] for b in boxes), 3) for k in "lwh"}
+        inside = sum(
+            all(low <= b[k] <= high for k, (low, high) in zip("lwh", bounds))
+            for b in boxes
+        )
+        in_ratio = round(inside / len(boxes), 3)
+        key = cls.lower()
+        evidence[f"n_{key}"] = len(boxes)
+        evidence[f"median_{key}_lwh"] = [medians["l"], medians["w"], medians["h"]]
+        evidence[f"in_table_4_3_{key}"] = in_ratio
+
+        out_of_table = (1.0 - in_ratio) > MAX_OUTSIDE_TABLE_RATIO
+        median_outside = any(
+            not (low <= medians[k] <= high) for k, (low, high) in zip("lwh", bounds)
+        )
+        car_dev = cls == "Car" and any(
+            abs(medians[k] - ref) / ref > MAX_CAR_MEDIAN_DEV
+            for k, ref in TYPICAL_CAR.items()
+        )
+        if out_of_table or median_outside or car_dev:
+            flagged_classes.append(cls)
+    if flagged_classes:
+        evidence["flagged_classes"] = flagged_classes
+    flag = bool(flagged_classes)
+    return {"flag": flag, "type": "L-SIZE" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_xy_offset(lot, ctx):
+    """Median offset between box center and centroid of enclosed LiDAR points (world and box frame)."""
+    dxs, dys, dus, dvs = [], [], [], []
+    for b in lot:
+        pts = ctx.points_in(b)
+        if len(pts) < MIN_POINTS_FOR_XY:
+            continue
+        dx = float(pts[:, 0].mean()) - b["x"]
+        dy = float(pts[:, 1].mean()) - b["y"]
+        c, s = math.cos(b["yaw"]), math.sin(b["yaw"])
+        dxs.append(dx)
+        dys.append(dy)
+        dus.append(c * dx + s * dy)
+        dvs.append(-s * dx + c * dy)
+    if len(dxs) < MIN_CLASS_SAMPLES:
+        return {"flag": False, "type": "L-NONE", "evidence": {"n_valid": len(dxs)}}
+    med_dx = round(statistics.median(dxs), 3)
+    med_dy = round(statistics.median(dys), 3)
+    med_du = round(statistics.median(dus), 3)
+    med_dv = round(statistics.median(dvs), 3)
+    evidence = {
+        "n_valid": len(dxs),
+        "median_dx": med_dx,
+        "median_dy": med_dy,
+        "median_du": med_du,
+        "median_dv": med_dv,
+    }
+    flag = max(abs(med_dx), abs(med_dy), abs(med_du), abs(med_dv)) > MAX_XY_OFFSET
+    return {"flag": flag, "type": "L-XY" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_cyclist_yaw(lot, ctx):
+    """Share of Cyclists oriented > 135 deg from their nearest Car within 8 m (needs camera check)."""
+    n_pairs, n_opposite = 0, 0
+    for b in lot:
+        if b["label"] != "Cyclist":
+            continue
+        cars = [o for o in ctx.neighbors(b, CYCLIST_NEIGHBOR_RADIUS) if o["label"] == "Car"]
+        if not cars:
+            continue
+        nearest = min(cars, key=lambda o: math.hypot(o["x"] - b["x"], o["y"] - b["y"]))
+        n_pairs += 1
+        if _angle_diff_deg(b["yaw"], nearest["yaw"]) > OPPOSITE_YAW_DEG:
+            n_opposite += 1
+    ratio = round(n_opposite / n_pairs, 3) if n_pairs else None
+    evidence = {"n_pairs": n_pairs, "n_opposite": n_opposite, "opposite_ratio": ratio}
+    flag = n_pairs >= MIN_CLASS_SAMPLES and ratio >= MAX_OPPOSITE_YAW_RATIO
+    return {"flag": flag, "type": "L-YAW" if flag else "L-NONE", "evidence": evidence}
+
+
+def batch_rule_flag_rates(lot, ctx):
+    """Per-lot warning rates for box rules (E2, E3, E6) against audit_plan thresholds."""
+    if not lot:
+        return {"flag": False, "type": "L-NONE", "evidence": {"n_boxes": 0}}
+    counts = {code: 0 for code in FLAG_RATE_LIMITS}
+    rules = (rule_base, rule_size, rule_points)
+    for b in lot:
+        seen = set()
+        for rule in rules:
+            seen.update(rule(b, ctx))
+        for code in seen:
+            if code in counts:
+                counts[code] += 1
+    n = len(lot)
+    evidence = {"n_boxes": n}
+    over = []
+    for code, limit in FLAG_RATE_LIMITS.items():
+        rate = round(counts[code] / n, 3)
+        evidence[f"rate_{code}"] = rate
+        if rate > limit:
+            over.append(code)
+    if over:
+        evidence["over_threshold"] = over
+    flag = bool(over)
+    return {"flag": flag, "type": "L-OTHER" if flag else "L-NONE", "evidence": evidence}
 
 
 def read_lot(path):
