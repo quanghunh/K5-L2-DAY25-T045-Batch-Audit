@@ -1,7 +1,7 @@
 # TEAM · Day 25
 
-- Mã nhóm:
-- Lớp:
+- Mã nhóm: T045
+- Lớp: K5-L2A
 
 Mỗi người có một mã vai `P1` … `P5`; dùng đúng mã này trong mọi nhật ký. T4 có 3 vòng, sau mỗi vòng lô chuyển sang người kế tiếp, nên mỗi lô qua 3 người. `lo1` … `lo6` trong bảng là 6 lô; số lô trong ô là lô bạn phụ trách ở vòng đó.
 
@@ -11,6 +11,7 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | MSSV | Họ và tên | Mã vai | Phần việc |
 | --- | --- | --- | --- |
+| 03113 | Huỳnh Nhật Quang | P4 | T4: vòng 1 đọc báo cáo script lo5; vòng 2 mở box và sửa lo4 (sửa tay CVAT job 58, fix_log lo4); vòng 3 xác minh lo3 |
 | | | | |
 
 ## Chia vòng

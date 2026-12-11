@@ -19,3 +19,5 @@ lo5,s04f13,p10,Car,2,P5,Y,OK,,box,N,"pp_id=498; xe xam phia truoc khop sat vien 
 lo6,s01f43,p3,Car,2,P6,Y,E2,chinh,lot,Y,"pp_id=996; day hop bay cao hon mat duong LiDAR khoang 0.53 m (loi ca lo L-Z) -> da ha do cao toan bo lo6 bang --dz -0.53 trong lo6_fixed.json"
 lo6,s02f34,p1,Car,2,P6,Y,E4,chinh,box,Y,"pp_id=<ID_2>; gan sai loai vat the so voi hinh anh camera va cum diem LiDAR -> da sua lai dung class trong lo6_fixed.json"
 lo6,s04f47,p1,Car,2,P6,Y,E1,nang,box,Y,"pp_id=<ID_3>; hop bi gan nguoc huong di chuyen thuc te tren camera/LiDAR (lech yaw > 90 do) -> da xoay lai dung huong trong lo6_fixed.json"
+lo3,s05f12,p1,Car,3,P4,Y,OK,,box,Y,"pp_id 233; vòng 3 xác minh bản sửa tay của P3 (job 53): 4,65x1,78x1,44 -> 4,88x1,90x1,44 m, dịch tâm; box mới khớp cụm điểm LiDAR, đáy sát mặt đường, hướng 358,5 độ đúng -> giữ"
+lo3,s05f24,p15,Cyclist,3,P4,Y,E3,chinh,box,N,"pp_id 661; vòng 3 xác minh bản sửa của P3: rộng 0,80 -> 1,27 m (quá rộng cho Cyclist), đáy -1,98 m chìm dưới mặt đường (E2), hướng đổi 11,6 -> 255,2 độ (~116 độ, nghi E1) -> bản sửa chưa đúng, cần sửa lại"
