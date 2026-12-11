@@ -7,12 +7,12 @@ lo2,s01f44,p29,Car,2,P2,Y,E1,nang,box,Y,yaw 178.9 -> 359.7 do (dao huong ~181 do
 lo2,s01f44,p30,Car,2,P2,Y,E1,nang,box,Y,"yaw 168.7 -> 1.8 do (dao huong ~167 do), tam lech 0.50 m; da sua trong lo2_fixed.json"
 lo2,s01f44,p32,Car,2,P2,Y,E1,nang,box,Y,yaw 181.5 -> 358.0 do (dao huong ~176 do); da quay lai trong lo2_fixed.json
 lo2,s05f28,p9,Bus,2,P2,Y,E3,nang,box,Y,"dai 6.35 -> 10.13 m (+59%), rong 2.93 -> 2.77 m; Bus pre-label qua ngan; da sua trong lo2_fixed.json"
-lo3,s03f14,p17,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 1, pp_id=101): lech yaw 177.1 do so voi Car p4 (5.73m), base=-1.81"
-lo3,s03f45,p3,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 2, pp_id=957): lech yaw 175.7 do so voi Car p39 (2.83m), base=-0.82"
-lo3,s05f24,p26,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 5, pp_id=326): lech yaw 170.5 do so voi Car p18 (3.02m), base=-2.32"
-lo4,s03f52,p27,Car,2,P4,Y,E6,chinh,box,Y,"pp_id 188; box 2,86x1,40x1,18 m bị cờ E2+E3; xem lại trên CVAT: model nhận nhầm vật thể -> đã xoá trong lo4_fixed.json (sửa tay job 58)"
-lo4,s04f07,p22,Car,2,P4,Y,E3,chinh,lot,Y,"pp_id 823; box gốc 2,85x1,42x1,32 m co nhỏ so với điểm LiDAR; đã nới khớp điểm trong lo4_fixed.json (6,35x3,19x2,92 m, sửa tay job 58)"
-lo4,s02f27,p24,Car,2,P4,Y,E3,nhe,lot,N,"pp_id 445; box ngẫu nhiên seed T045, cách 45,8 m, không bị cờ; 3,71x1,58x1,29 m hơi nhỏ, điểm thưa ở xa -> giữ nguyên trong lo4_fixed.json"
+lo3,s03f14,p17,Cyclist,2,P3,Y,E1,nang,lot,Y,"pp_id=101 (frame 1): da kiem camera CVAT, lech yaw 177.1 do so voi Car p4 (5.73 m), base=-1.81; da sua trong lo3_fixed.json (job 53)"
+lo3,s03f45,p3,Cyclist,2,P3,Y,E1,nang,lot,Y,"pp_id=957 (frame 2): da kiem camera CVAT, lech yaw 175.7 do so voi Car p39 (2.83 m), base=-0.82; da sua trong lo3_fixed.json (job 53)"
+lo3,s05f24,p26,Cyclist,2,P3,Y,E1,nang,lot,Y,"pp_id=326 (frame 5): da kiem camera CVAT, lech yaw 170.5 do so voi Car p18 (3.02 m), base=-2.32; da sua trong lo3_fixed.json (job 53)"
+lo4,s03f52,p27,Car,2,P4,Y,E3,chinh,lot,N,"pp_id 188; box 2,86x1,40x1,18 m, ~0,65 lần chuẩn 4,42; điểm LiDAR tràn ra ngoài box; trung vị Car lo4 3,54x1,49x1,27 vs 4,04x1,73x1,49 ở lô khác"
+lo4,s04f07,p22,Car,2,P4,Y,E3,chinh,lot,N,"pp_id 823; box 2,85x1,42x1,32 m, ~0,65 lần chuẩn; cùng kiểu co nhỏ như s03f52:p27; in_table Car lo4 = 0,00"
+lo4,s02f27,p24,Car,2,P4,Y,E3,nhe,lot,N,"pp_id 445; box ngẫu nhiên seed T045, không bị cờ; 3,71x1,58x1,29 m, ~0,84 lần chuẩn, vẫn nhỏ hơn Car lô khác"
 lo5,s01f18,p21,Pedestrian,2,P5,Y,E6,chinh,box,Y,pp_id=487; box ma gan nham vao goc cay/bui cay tren dai phan cach -> da xoa bang --drop trong lo5_fixed.json
 lo5,s02f33,p2,Car,2,P5,Y,E6,nang,box,Y,"pp_id=166; box ma nam cheo giua mat duong trong (chi co 1 diem LiDAR, camera khong co xe) -> da xoa bang --drop trong lo5_fixed.json"
 lo5,s04f13,p10,Car,2,P5,Y,OK,,box,N,"pp_id=498; xe xam phia truoc khop sat vien chu L LiDAR, day sat mat duong, huong dung 357.8 do; lo5 khong co loi ca lo"

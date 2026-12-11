@@ -825,20 +825,6 @@
         "occluded": false
       },
       {
-        "x": 10.8717,
-        "y": 47.5097,
-        "z": 0.3739,
-        "length": 1.8947,
-        "width": 0.7109,
-        "height": 1.7614,
-        "yaw": 5.8544,
-        "label": "Cyclist",
-        "score": 0.44,
-        "pp_id": "782",
-        "warn": "",
-        "occluded": false
-      },
-      {
         "x": -23.1839,
         "y": -4.5894,
         "z": -0.7441,
@@ -849,20 +835,6 @@
         "label": "Car",
         "score": 0.92,
         "pp_id": "155",
-        "warn": "",
-        "occluded": false
-      },
-      {
-        "x": 9.1194,
-        "y": -34.7682,
-        "z": -0.0261,
-        "length": 2.0137,
-        "width": 0.5931,
-        "height": 1.7294,
-        "yaw": 4.721,
-        "label": "Cyclist",
-        "score": 0.72,
-        "pp_id": "171",
         "warn": "",
         "occluded": false
       },
