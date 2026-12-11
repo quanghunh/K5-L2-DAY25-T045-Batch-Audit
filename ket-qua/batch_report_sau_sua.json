@@ -140,76 +140,28 @@
   {
     "lot": "lo3",
     "flag": true,
-    "type": "L-Z",
-    "evidence": {
-      "median_base_car": -1.719,
-      "n_car": 138,
-      "median_base_cyclist": -1.546,
-      "n_cyclist": 38,
-      "median_base_pedestrian": -1.73,
-      "n_pedestrian": 7,
-      "ref_pedestrian": -1.46
-    },
-    "rule": "batch_rule_base"
-  },
-  {
-    "lot": "lo3",
-    "flag": true,
     "type": "L-SIZE",
     "evidence": {
-      "n_car": 138,
+      "n_car": 58,
       "median_car_lwh": [
-        4.019,
-        1.737,
-        1.495
+        4.25,
+        1.772,
+        1.508
       ],
-      "in_table_4_3_car": 0.609,
-      "n_cyclist": 38,
+      "in_table_4_3_car": 0.69,
+      "n_cyclist": 28,
       "median_cyclist_lwh": [
-        1.888,
-        0.71,
-        1.741
+        1.678,
+        0.726,
+        1.736
       ],
-      "in_table_4_3_cyclist": 0.974,
-      "n_pedestrian": 7,
-      "median_pedestrian_lwh": [
-        0.879,
-        0.78,
-        1.783
-      ],
-      "in_table_4_3_pedestrian": 0.714,
+      "in_table_4_3_cyclist": 0.643,
       "flagged_classes": [
         "Car",
-        "Pedestrian"
+        "Cyclist"
       ]
     },
     "rule": "batch_rule_size"
-  },
-  {
-    "lot": "lo3",
-    "flag": true,
-    "type": "L-YAW",
-    "evidence": {
-      "n_pairs": 17,
-      "n_opposite": 7,
-      "opposite_ratio": 0.412
-    },
-    "rule": "batch_rule_cyclist_yaw"
-  },
-  {
-    "lot": "lo3",
-    "flag": true,
-    "type": "L-OTHER",
-    "evidence": {
-      "n_boxes": 183,
-      "rate_E2": 0.257,
-      "rate_E3": 0.011,
-      "rate_E6": 0.022,
-      "over_threshold": [
-        "E2"
-      ]
-    },
-    "rule": "batch_rule_flag_rates"
   },
   {
     "lot": "lo4",
