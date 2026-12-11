@@ -1,0 +1,4 @@
+lot,frame,box_id,class,pass,reviewer,opened,code,level,scope,fixed,note
+lo3,s03f14,p17,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 1, pp_id=101): lech yaw 177.1 do so voi Car p4 (5.73m), base=-1.81"
+lo3,s03f45,p3,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 2, pp_id=957): lech yaw 175.7 do so voi Car p39 (2.83m), base=-0.82"
+lo3,s05f24,p26,Cyclist,2,P3,Y,E1,nang,lot,N,"Can xem camera CVAT (frame 5, pp_id=326): lech yaw 170.5 do so voi Car p18 (3.02m), base=-2.32"
