@@ -1,0 +1,85 @@
+{
+  "group": "T045",
+  "lots": {
+    "lo1": {
+      "flag": true,
+      "type": "L-XY",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {
+        "dx": -0.43,
+        "dy": 0.34,
+        "note": "P2 moi sua tay frame s01f29 (8 box dich tam, xoa 29 box), 5/6 frame con lai chua dich"
+      },
+      "evidence": "Vong 2 P2 mo 3 Car o s01f29 deu lech cung huong (-0.52,+0.43), (-0.57,+0.18), (-0.84,+0.26) m; vong 3 P3 mo s01f59:p8 va s03f49:p1 xac nhan 5 frame ngoai s01f29 chua dich (dich -0.35,+0.35 m tang diem LiDAR +77% den +118%); QC 5/9 (55.6%) lap E7.",
+      "verdict": "Rework",
+      "root_cause": "quy trình",
+      "opened": 6,
+      "final_file": "lo1_fixed.json"
+    },
+    "lo2": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {
+        "manual_cvat": "sua cac loi le E1/E3 o 6 frame (145->141 box)"
+      },
+      "evidence": "Trung vi Car 4.39x1.83x1.56 m (sau sua 4.42x1.89x1.57 m) sat chuan README, rate_E2=0.092, rate_E6=0.000; vong 2 chi ghi nhan loi le (3 Car E1 o s01f44, 1 Bus ngan E3); vong 3 P3 mo 2/2 box OK; QC 1/10 loi chinh (E3), 0 nang.",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 6,
+      "final_file": "lo2_fixed.json"
+    },
+    "lo3": {
+      "flag": true,
+      "type": "L-YAW",
+      "scope": "Cyclist",
+      "fix": {
+        "manual_cvat": "job=53 (183->97 box)"
+      },
+      "evidence": "Pre-label goc co 7/17 (41.2%) cap Cyclist-Car lech >135 do (cao nhat 6 lo), chua du 2 lan xac minh camera; vong 3 P4 mo 2 box chi dat 1/2 (Cyclist pp_id 661 con loi rong 1.27 m, day -1.98 m, huong lech ~116 do); mau QC 11 box khong co box Cyclist nao (1/11 E2 chinh).",
+      "verdict": "Hold",
+      "root_cause": "model",
+      "opened": 5,
+      "final_file": "lo3_fixed.json"
+    },
+    "lo4": {
+      "flag": true,
+      "type": "L-SIZE",
+      "scope": "Car",
+      "fix": {
+        "manual_cvat": "job=58 (sua 73, xoa 89, them 18 box)"
+      },
+      "evidence": "Car goc bi co nho 3.54x1.49x1.27 m (~0.86x), in_table=0.00, rate_E3=0.288 (lo khac <=0.016); sau sua tay Car len 4.18x1.87x1.58 m, rate_E3=0.089 nhung xoa 89/170 box va 6/6 Bus ve moi rong trung vi 3.56 m ngoai Bang 4.3 (QC 2/2 Bus dinh E3: 1 nang, 1 chinh).",
+      "verdict": "Hold",
+      "root_cause": "nhãn",
+      "opened": 5,
+      "final_file": "lo4_fixed.json"
+    },
+    "lo5": {
+      "flag": false,
+      "type": "L-NONE",
+      "scope": "",
+      "fix": {
+        "drop": 44
+      },
+      "evidence": "Car 4.12x1.74x1.50 m, offset mat dat Car +0.143 m, Cyclist +0.026 m ngang muc nen; da xoa 44 box ma E6 chac chan (182->138 box, E6 giam 10->3, E3 giam 3->0); vong 3 P1 mo 2/2 box OK; QC 8/8 OK (0 loi chinh, 0 nang).",
+      "verdict": "Release",
+      "root_cause": "",
+      "opened": 5,
+      "final_file": "lo5_fixed.json"
+    },
+    "lo6": {
+      "flag": true,
+      "type": "L-Z",
+      "scope": "Car, Cyclist, Pedestrian",
+      "fix": {
+        "dz": -0.53
+      },
+      "evidence": "Pre-label goc bay +0.518 m (Car), +0.555 m (Cyclist), +0.873 m (Pedestrian), rate_E2=0.703; sau sua --dz -0.53 cho 192 box, offset mat dat ve -0.012 m (Car) va +0.025 m (Cyclist), rate_E2 giam con 0.406; vong 3 P2 mo 2/2 box OK (+0.03 m, -0.08 m); QC 3/12 (25%) E2 chinh rai rac am/duong.",
+      "verdict": "Release",
+      "root_cause": "cảm biến",
+      "opened": 5,
+      "final_file": "lo6_fixed.json"
+    }
+  }
+}

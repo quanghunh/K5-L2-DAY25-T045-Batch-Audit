@@ -60,19 +60,17 @@ Nhận xét:
 
 ## 4. So với Day 24
 
-- **Day 24:** lỗi do người gán thường rải rác và phụ thuộc người: lệch tâm hoặc kích thước từng box, quên box bị che, gán sai class ở box khó.
-- **Day 25:** lỗi model có tính hệ thống: cùng một phép biến đổi lặp lại trên cả lô (dịch z ở `lo6`, co kích thước ở `lo4`, dịch XY ở `lo1`), nên sửa được bằng một tham số cho cả lô.
-- **Kiểu lỗi giống nhau giữa hai ngày:**
-  - Đảo hướng đầu–đuôi xe (E1).
-  - Bỏ sót vật thể bị che hoặc xe cỡ lớn (E5).
-  - Box ma trên vật thể tĩnh như gốc cây, hàng rào (E6).
-
-  Với các lỗi này, cả người lẫn model đều cần ảnh camera để quyết định.
+- **Day 24 (người gán):** lỗi thường rải rác theo từng box và phụ thuộc người thao tác. Hai điểm yếu nổi bật của nhóm ở Day 24 cần đối chiếu *(nhóm soát lại đúng số liệu từ báo cáo Day 24 của mình nếu có lệch nhỏ)*:
+  1. **Lệch hướng đầu–đuôi (`E1`) và kích thước/đáy box (`E2`/`E3`) trên xe ở xa hoặc bị che khuất (`> 30 m`)** khi chỉ nhìn point cloud thưa mà chưa đối chiếu đủ 7 góc camera.
+  2. **Bỏ sót vật thể (`E5`) hoặc vẽ dư kích thước ở class ít gặp (`Bus`/`Truck`/`Cyclist` bị che một phần)** — thể hiện lặp lại ở Day 25 khi sửa tay `lo4` vẽ 6 box `Bus` rộng trung vị `3,56 m` vượt trần Bảng 4.3 (`3,1 m`) và ở `lo3` vòng 3 sửa `Cyclist pp_id 661` bị rộng `1,27 m`, chìm đáy `-1,98 m`.
+- **Day 25 (pre-label model):** khác biệt lớn nhất là xuất hiện **lỗi hệ thống trên cả lô** (cùng một phép biến đổi lặp lại trên toàn bộ class: dịch trục `z` `+0,52 m` ở `lo6`, co nhỏ `Car` `~0,86×` ở `lo4`, dịch tâm `XY` ở `lo1`) nên sửa nhanh và đều hơn bằng một tham số hàng loạt (`fix_lot.py`), cộng thêm lỗi hệ thống của model là bỏ sót hoàn toàn `Bus`/`Truck` ở 5/6 lô (`0/947` box, xem [TK-2](tickets/TK-2.md)) và sinh box ma `E6` ở `pp_score < 0,30` (xem [TK-1](tickets/TK-1.md)).
+- **Kiểu lỗi giống nhau giữa hai ngày:** đảo hướng đầu–đuôi (`E1`), bỏ sót vật bị che/xe cỡ lớn (`E5`), và nhầm vật tĩnh như gốc cây/hàng rào thành vật thể (`E6`). Với các lỗi này, cả người lẫn model đều bắt buộc phải đối chiếu ảnh camera để quyết định.
 
 ## 5. Chưa xem
 
-- **`lo3`:** chưa đủ 2 lần xác nhận `L-YAW` trên camera. Ở vòng 3 mới xác minh được 1/2 box đạt; box `pp_id` 661 (Cyclist) vẫn còn lỗi sau sửa.
-- **Xác minh vòng 3 cho `lo1`, `lo2`, `lo5`, `lo6`:** chưa có dòng `pass=3` trong `audit_log.csv` tại thời điểm viết.
-- **Bus và Truck:** chỉ `lo2` có, mỗi class dưới 5 box trong 50 m, nên không kết luận được theo trung vị; chưa đo tỉ lệ bỏ sót (E5) trên các lô khác.
-- **Pedestrian:** mỗi lô chỉ 3–10 box, trung vị dễ nhiễu; chưa mở box Pedestrian nào ngoài `lo5`.
-- **Box xa hơn 50 m:** không xét theo luật của đề.
+- **`lo3`:** chưa đủ 2 lần xác minh `L-YAW` trên ảnh camera cho `Cyclist`; mẫu QC rút theo seed `T045` có `0/11` box `Cyclist`, đồng thời vòng 3 P4 mới đạt `1/2` box (`pp_id 661` còn lỗi) → tạm chọn `Hold`.
+- **`lo1`:** bản `lo1_fixed.json` mới sửa tay frame `s01f29`, 5 frame còn lại chưa dịch tâm (vòng 3 P3 và QC `5/9` `E7` đã xác nhận) → chọn `Rework`.
+- **`lo4`:** vòng 3 P5 và QC phát hiện `Bus` vẽ mới vượt Bảng 4.3 (`2/2` `Bus` trong QC dính `E3`), cần rà soát lại phần sửa tay trên CVAT trước khi Release → tạm chọn `Hold`.
+- **Kiểm tra camera cho 60 box QC:** phần QC đã đo đầy đủ hình học/LiDAR cho 60/60 box trên bản `_fixed.json` cuối cùng, nhưng các lỗi phụ thuộc góc nhìn ảnh (`E1` hướng đầu–đuôi và `E8` trạng thái bị che) trên một số box xa `> 30 m` chưa xem hết từng ảnh camera.
+- **Bus và Truck:** chỉ `lo2` có trên pre-label gốc (`n < 5` trong bán kính 50 m ở `Bus`), nên không kết luận được theo trung vị; chưa đo đủ tỉ lệ bỏ sót `E5` trên cả 6 lô.
+- **Pedestrian:** mỗi lô chỉ có `3–10` box, trung vị dễ nhiễu; box ngoài bán kính `50 m` không xét theo quy định của đề.

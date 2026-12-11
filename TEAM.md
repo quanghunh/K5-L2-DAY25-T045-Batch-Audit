@@ -11,8 +11,11 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | MSSV | Họ và tên | Mã vai | Phần việc |
 | --- | --- | --- | --- |
-| 03113 | Huỳnh Nhật Quang | P4 | T4: vòng 1 đọc báo cáo script lo5; vòng 2 mở box và sửa lo4 (sửa tay CVAT job 58, fix_log lo4); vòng 3 xác minh lo3 |
-| | | | |
+| | | P1 | T4: vòng 1 đọc báo cáo script lo1, lo2; vòng 2 mở box và sửa lo6 (`--dz -0.53`, `lo6_fixed.json`); vòng 3 xác minh lo5; T6: QC lo5, lo6 |
+| | | P2 | T4: vòng 1 đọc báo cáo script lo3; vòng 2 mở box và sửa lo1, lo2 (`lo1_fixed.json`, `lo2_fixed.json`); vòng 3 xác minh lo6; T6: QC lo2 |
+| | Võ Khắc Xuân Nguyên | P3 | T2: `audit_plan.md`; T3: `src/batch_checks.py`, `batch_report.json`, `flags.csv`, `script_note.md`; T4: vòng 1 lo4, vòng 2 sửa lo3 (`lo3_fixed.json`), vòng 3 xác minh lo1, lo2; T6: QC lo1 |
+| 03113 | Huỳnh Nhật Quang | P4 | T4: vòng 1 đọc báo cáo script lo5; vòng 2 mở box và sửa lo4 (sửa tay CVAT job 58, `fix_log` lo4); vòng 3 xác minh lo3; T5: `model_defect_report.md`; T6: QC lo3 |
+| 03281 | Nguyễn Viết Minh Hoàng | P5 | T4: vòng 1 đọc báo cáo script lo6; vòng 2 mở box và sửa lo5 (xóa 44 box ma, `lo5_fixed.json`); vòng 3 xác minh lo4; T5: phiếu lỗi `TK-1`–`TK-3`; T6: QC lo4, tổng hợp `decision.md`, `diagnosis.json`, `present.pdf` |
 
 ## Chia vòng
 
@@ -42,10 +45,10 @@ Mỗi người một dòng. Giữ nguyên cột MSSV vì `labkit` đối chiếu
 
 | Vai trò | Thành viên |
 | --- | --- |
-| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | |
-| Phụ trách script: `batch_checks.py`, `fix_lot.py` | |
-| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | |
-| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | |
-| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | |
+| Phụ trách hướng dẫn: kế hoạch, mã lỗi, luật quyết định, nguyên nhân gốc | P3 (Võ Khắc Xuân Nguyên) & P5 (Nguyễn Viết Minh Hoàng) |
+| Phụ trách script: `batch_checks.py`, `fix_lot.py` | P3 (Võ Khắc Xuân Nguyên) & P1 |
+| Phụ trách nhật ký: nhật ký mở box và sửa, ngân sách, báo cáo lỗi model, phiếu lỗi | P4 (Huỳnh Nhật Quang) & P5 (Nguyễn Viết Minh Hoàng) |
+| Phụ trách QC: QC ≥ 60 box, `qc.csv`, `decision.md` | P4 (Huỳnh Nhật Quang) & cả nhóm (P1–P5 chia theo lô) |
+| Thành viên thứ 5: nhắc giờ, đổi vòng, tên tệp, slide | P5 (Nguyễn Viết Minh Hoàng) |
 
 Làm lô nào thì ngồi máy giữ task của lô đó; máy chung giữ đủ 6 lô (xem [RULES](RULES.md)). Mỗi người ghi một quyết định mình đã đổi sau khi mở box, đưa vào slide 4.
